@@ -71,8 +71,6 @@
         if (current) current.classList.remove('on');
         a.classList.add('on');
         current = a;
-        // Recentre la pastille en ne faisant défiler QUE la barre (horizontalement).
-        // scrollIntoView() ferait aussi défiler la page et interromprait le défilement en cours.
         if (bar.scrollWidth > bar.clientWidth) {
           bar.scrollTo({ left: a.offsetLeft - (bar.clientWidth - a.offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' });
         }
@@ -83,4 +81,88 @@
 
   /* ---------- année du pied de page ---------- */
   $$('[data-year]').forEach((el) => { el.textContent = new Date().getFullYear(); });
+
+  /* ---------- formulaire de contact ---------- */
+  const form = $('#contact-form');
+  if (!form) return;
+
+  const statusEl = form.querySelector('.cf-status');
+  const submitBtn = form.querySelector('#cf-submit');
+  const labelEl  = submitBtn && submitBtn.querySelector('.cf-label');
+  const spinEl   = submitBtn && submitBtn.querySelector('.cf-spin');
+
+  /* Validation en temps réel sur sortie de champ */
+  form.querySelectorAll('input, select, textarea').forEach((field) => {
+    field.addEventListener('blur', () => validateField(field));
+    field.addEventListener('input', () => {
+      if (field.classList.contains('invalid')) validateField(field);
+    });
+  });
+
+  function validateField (field) {
+    const ok = field.checkValidity();
+    field.classList.toggle('invalid', !ok);
+    return ok;
+  }
+
+  function setStatus (type, msg) {
+    statusEl.className = 'cf-status ' + type;
+    statusEl.textContent = msg;
+    statusEl.hidden = false;
+    statusEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function setBusy (busy) {
+    submitBtn.disabled = busy;
+    if (labelEl) labelEl.textContent = busy ? 'Envoi en cours…' : 'Envoyer ma demande';
+    if (spinEl)  spinEl.hidden = !busy;
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    /* Validation de tous les champs */
+    let valid = true;
+    form.querySelectorAll('input, select, textarea').forEach((f) => {
+      if (!validateField(f)) valid = false;
+    });
+    if (!valid) {
+      setStatus('err', 'Veuillez corriger les champs en rouge avant d\'envoyer.');
+      return;
+    }
+
+    setBusy(true);
+    statusEl.hidden = true;
+
+    const data = {
+      nom         : form.nom.value.trim(),
+      societe     : form.societe.value.trim(),
+      email       : form.email.value.trim(),
+      tel         : form.tel.value.trim(),
+      type        : form.type.value,
+      localisation: form.localisation.value.trim(),
+      message     : form.message.value.trim(),
+      consent     : form.consent.checked
+    };
+
+    try {
+      const res  = await fetch('/api/contact', {
+        method : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body   : JSON.stringify(data)
+      });
+      const json = await res.json();
+      if (json.ok) {
+        setStatus('ok', json.message);
+        form.reset();
+        form.querySelectorAll('.invalid').forEach((f) => f.classList.remove('invalid'));
+      } else {
+        setStatus('err', json.message || 'Une erreur est survenue.');
+      }
+    } catch {
+      setStatus('err', 'Impossible de joindre le serveur. Contactez-nous au 04 66 23 36 51.');
+    } finally {
+      setBusy(false);
+    }
+  });
 })();

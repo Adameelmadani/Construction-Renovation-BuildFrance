@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://buildfrance.fr/</loc>
+    <lastmod>2026-11-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://buildfrance.fr/assets/img/photos/1580587771525-78b9dba3b914-1920.webp</image:loc>
+      <image:title>BUILD FRANCE Reconstruction &amp; Rénovation - Entreprise générale du bâtiment</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://buildfrance.fr/domaines.html</loc>
+    <lastmod>2026-11-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://buildfrance.fr/assets/img/photos/1774931363306-5a896cd4dd02-1920.webp</image:loc>
+      <image:title>Domaines de compétences - BUILD FRANCE Reconstruction &amp; Rénovation</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://buildfrance.fr/contact.html</loc>
+    <lastmod>2026-11-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+</urlset>
