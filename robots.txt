@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://build-france.fr/sitemap.xml
+Sitemap: https://construction-renovation.build-france.fr/sitemap.xml

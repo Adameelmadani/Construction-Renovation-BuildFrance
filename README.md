@@ -7,7 +7,7 @@ Site vitrine statique + backend Express/Nodemailer pour le formulaire de contact
 ## Structure du projet
 
 ```
-BuildFrance/
+Construction-Renovation-BuildFrance/
 ├── assets/
 │   ├── css/site.css        ← styles
 │   ├── js/site.js          ← animations + soumission du formulaire
@@ -54,8 +54,8 @@ sudo npm install -g pm2
 
 ```bash
 # Remplacez l'URL par votre dépôt Git
-git clone https://github.com/VOTRE_ORG/BuildFrance.git /var/www/buildfrance
-cd /var/www/buildfrance
+git clone https://github.com/Adameelmadani/Construction-Renovation-BuildFrance.git /var/www/construction-renovation-buildfrance
+cd /var/www/construction-renovation-buildfrance
 npm install --omit=dev
 ```
 
@@ -72,9 +72,9 @@ Variables clés à renseigner dans `.env` :
 | Variable | Exemple | Description |
 |---|---|---|
 | `PORT` | `3000` | Port local du serveur Node.js |
-| `ALLOWED_ORIGINS` | `https://build-france.fr,https://www.build-france.fr` | Domaines autorisés (CORS) |
+| `ALLOWED_ORIGINS` | `https://construction-renovation.build-france.fr,https://construction-renovation.build-france.fr` | Domaines autorisés (CORS) |
 | `MAIL_TO` | `contact@build-france.fr` | Adresse qui reçoit les devis |
-| `SMTP_HOST` | `mail.build-france.fr` | Hôte SMTP de votre hébergeur |
+| `SMTP_HOST` | `mail.construction-renovation.build-france.fr` | Hôte SMTP de votre hébergeur |
 | `SMTP_PORT` | `587` | 587 pour STARTTLS, 465 pour SSL |
 | `SMTP_SECURE` | `false` | `true` si port 465 |
 | `SMTP_USER` | `contact@build-france.fr` | Login SMTP |
@@ -86,8 +86,8 @@ Variables clés à renseigner dans `.env` :
 ### 6. Lancer l'application avec PM2
 
 ```bash
-cd /var/www/buildfrance
-pm2 start server/index.js --name buildfrance
+cd /var/www/construction-renovation-buildfrance
+pm2 start server/index.js --name construction-renovation-buildfrance
 pm2 save                     # sauvegarde la liste des processus
 pm2 startup systemd          # (suivre la commande affichée)
 ```
@@ -96,7 +96,7 @@ Vérification :
 
 ```bash
 pm2 status
-pm2 logs buildfrance --lines 30
+pm2 logs construction-renovation-buildfrance --lines 30
 ```
 
 ### 7. Configurer Nginx comme reverse-proxy
@@ -104,15 +104,15 @@ pm2 logs buildfrance --lines 30
 Créez le fichier de configuration Nginx :
 
 ```bash
-sudo nano /etc/nginx/sites-available/buildfrance
+sudo nano /etc/nginx/sites-available/construction-renovation-buildfrance
 ```
 
-Collez ce contenu (remplacez `build-france.fr` par votre domaine) :
+Collez ce contenu (remplacez `construction-renovation.build-france.fr` par votre domaine) :
 
 ```nginx
 server {
     listen 80;
-    server_name build-france.fr www.build-france.fr;
+    server_name construction-renovation.build-france.fr;
 
     # Rediriger vers HTTPS
     return 301 https://$host$request_uri;
@@ -120,11 +120,11 @@ server {
 
 server {
     listen 443 ssl http2;
-    server_name build-france.fr www.build-france.fr;
+    server_name construction-renovation.build-france.fr;
 
     # Certificat SSL — rempli automatiquement par Certbot
-    ssl_certificate     /etc/letsencrypt/live/build-france.fr/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/build-france.fr/privkey.pem;
+    ssl_certificate     /etc/letsencrypt/live/construction-renovation.build-france.fr/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/construction-renovation.build-france.fr/privkey.pem;
     include             /etc/letsencrypt/options-ssl-nginx.conf;
     ssl_dhparam         /etc/letsencrypt/ssl-dhparams.pem;
 
@@ -163,7 +163,7 @@ server {
 Activer et recharger Nginx :
 
 ```bash
-sudo ln -s /etc/nginx/sites-available/buildfrance /etc/nginx/sites-enabled/
+sudo ln -s /etc/nginx/sites-available/construction-renovation-buildfrance /etc/nginx/sites-enabled/
 sudo nginx -t          # vérifie la syntaxe
 sudo systemctl reload nginx
 ```
@@ -171,7 +171,7 @@ sudo systemctl reload nginx
 ### 8. Certificat SSL gratuit avec Let's Encrypt
 
 ```bash
-sudo certbot --nginx -d build-france.fr -d www.build-france.fr
+sudo certbot --nginx -d construction-renovation.build-france.fr
 ```
 
 Certbot modifie automatiquement la configuration Nginx. Le renouvellement est automatique via le timer systemd `certbot.timer`.
@@ -185,17 +185,17 @@ sudo certbot renew --dry-run
 ### 9. Mettre à jour le site
 
 ```bash
-cd /var/www/buildfrance
+cd /var/www/construction-renovation-buildfrance
 git pull
 npm install --omit=dev    # si de nouveaux packages ont été ajoutés
-pm2 reload buildfrance
+pm2 reload construction-renovation-buildfrance
 ```
 
 ### 10. Consulter les logs
 
 ```bash
-pm2 logs buildfrance          # logs en temps réel
-pm2 logs buildfrance --lines 100   # 100 dernières lignes
+pm2 logs construction-renovation-buildfrance          # logs en temps réel
+pm2 logs construction-renovation-buildfrance --lines 100   # 100 dernières lignes
 journalctl -u nginx -n 50     # logs Nginx
 ```
 

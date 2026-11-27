@@ -94,7 +94,7 @@ app.post('/api/contact', async (req, res) => {
   const telTxt    = tel     ? `\nTéléphone : ${esc(tel)}`   : '';
 
   const textBody = `
-Nouvelle demande de devis — build-france.fr
+Nouvelle demande de devis — construction-renovation.build-france.fr
 ==========================================
 
 Nom       : ${esc(nom)}${socTxt}
@@ -107,13 +107,13 @@ Message
 ${esc(message)}
 
 ---
-Envoyé depuis le formulaire de contact de build-france.fr
+Envoyé depuis le formulaire de contact de construction-renovation.build-france.fr
 `.trim();
 
   const htmlBody = `
 <div style="font-family:Arial,Helvetica,sans-serif;max-width:600px;margin:0 auto;padding:24px;border:1px solid #e0e0e0;border-radius:6px">
   <div style="border-top:4px solid #f08a0a;padding-bottom:16px;margin-bottom:24px">
-    <img src="https://build-france.fr/assets/img/logo-build-france.png" alt="BUILD FRANCE SAS" style="height:52px;width:auto;display:block;margin:16px 0 0">
+    <img src="https://construction-renovation.build-france.fr/assets/img/logo-build-france.png" alt="BUILD FRANCE SAS" style="height:52px;width:auto;display:block;margin:16px 0 0">
   </div>
   <h2 style="margin:0 0 20px;color:#161616;font-size:18px">Nouvelle demande de devis</h2>
   <table style="width:100%;border-collapse:collapse;font-size:14px">
@@ -128,7 +128,7 @@ Envoyé depuis le formulaire de contact de build-france.fr
     <strong style="display:block;margin-bottom:8px;color:#161616">Message</strong>
     <p style="margin:0;white-space:pre-wrap;font-size:14px;color:#3a3a3a">${esc(message)}</p>
   </div>
-  <p style="margin:24px 0 0;font-size:12px;color:#666">Message envoyé depuis le formulaire de contact de <a href="https://build-france.fr">build-france.fr</a>.</p>
+  <p style="margin:24px 0 0;font-size:12px;color:#666">Message envoyé depuis le formulaire de contact de <a href="https://construction-renovation.build-france.fr">construction-renovation.build-france.fr</a>.</p>
 </div>`;
 
   try {
