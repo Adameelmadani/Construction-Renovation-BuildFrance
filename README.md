@@ -72,14 +72,14 @@ Variables clés à renseigner dans `.env` :
 | Variable | Exemple | Description |
 |---|---|---|
 | `PORT` | `3000` | Port local du serveur Node.js |
-| `ALLOWED_ORIGINS` | `https://buildfrance.fr,https://www.buildfrance.fr` | Domaines autorisés (CORS) |
-| `MAIL_TO` | `contact@buildfrance.fr` | Adresse qui reçoit les devis |
-| `SMTP_HOST` | `mail.buildfrance.fr` | Hôte SMTP de votre hébergeur |
+| `ALLOWED_ORIGINS` | `https://build-france.fr,https://www.build-france.fr` | Domaines autorisés (CORS) |
+| `MAIL_TO` | `contact@build-france.fr` | Adresse qui reçoit les devis |
+| `SMTP_HOST` | `mail.build-france.fr` | Hôte SMTP de votre hébergeur |
 | `SMTP_PORT` | `587` | 587 pour STARTTLS, 465 pour SSL |
 | `SMTP_SECURE` | `false` | `true` si port 465 |
-| `SMTP_USER` | `contact@buildfrance.fr` | Login SMTP |
+| `SMTP_USER` | `contact@build-france.fr` | Login SMTP |
 | `SMTP_PASS` | `•••` | Mot de passe SMTP |
-| `SMTP_FROM` | `contact@buildfrance.fr` | Adresse expéditeur des e-mails |
+| `SMTP_FROM` | `contact@build-france.fr` | Adresse expéditeur des e-mails |
 
 > **Gmail / Google Workspace** : activez la validation en deux étapes puis créez un [mot de passe d'application](https://myaccount.google.com/apppasswords) dédié. N'utilisez pas votre mot de passe principal.
 
@@ -107,12 +107,12 @@ Créez le fichier de configuration Nginx :
 sudo nano /etc/nginx/sites-available/buildfrance
 ```
 
-Collez ce contenu (remplacez `buildfrance.fr` par votre domaine) :
+Collez ce contenu (remplacez `build-france.fr` par votre domaine) :
 
 ```nginx
 server {
     listen 80;
-    server_name buildfrance.fr www.buildfrance.fr;
+    server_name build-france.fr www.build-france.fr;
 
     # Rediriger vers HTTPS
     return 301 https://$host$request_uri;
@@ -120,11 +120,11 @@ server {
 
 server {
     listen 443 ssl http2;
-    server_name buildfrance.fr www.buildfrance.fr;
+    server_name build-france.fr www.build-france.fr;
 
     # Certificat SSL — rempli automatiquement par Certbot
-    ssl_certificate     /etc/letsencrypt/live/buildfrance.fr/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/buildfrance.fr/privkey.pem;
+    ssl_certificate     /etc/letsencrypt/live/build-france.fr/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/build-france.fr/privkey.pem;
     include             /etc/letsencrypt/options-ssl-nginx.conf;
     ssl_dhparam         /etc/letsencrypt/ssl-dhparams.pem;
 
@@ -171,7 +171,7 @@ sudo systemctl reload nginx
 ### 8. Certificat SSL gratuit avec Let's Encrypt
 
 ```bash
-sudo certbot --nginx -d buildfrance.fr -d www.buildfrance.fr
+sudo certbot --nginx -d build-france.fr -d www.build-france.fr
 ```
 
 Certbot modifie automatiquement la configuration Nginx. Le renouvellement est automatique via le timer systemd `certbot.timer`.
