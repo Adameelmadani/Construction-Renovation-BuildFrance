@@ -72,9 +72,9 @@ Variables clés à renseigner dans `.env` :
 | Variable | Exemple | Description |
 |---|---|---|
 | `PORT` | `3000` | Port local du serveur Node.js |
-| `ALLOWED_ORIGINS` | `https://construction-renovation.build-france.fr,https://construction-renovation.build-france.fr` | Domaines autorisés (CORS) |
+| `ALLOWED_ORIGINS` | `https://construction-renovation.build-france.fr` | Domaines autorisés (CORS) |
 | `MAIL_TO` | `contact@build-france.fr` | Adresse qui reçoit les devis |
-| `SMTP_HOST` | `mail.construction-renovation.build-france.fr` | Hôte SMTP de votre hébergeur |
+| `SMTP_HOST` | `mail.build-france.fr` | Hôte SMTP de votre hébergeur |
 | `SMTP_PORT` | `587` | 587 pour STARTTLS, 465 pour SSL |
 | `SMTP_SECURE` | `false` | `true` si port 465 |
 | `SMTP_USER` | `contact@build-france.fr` | Login SMTP |
