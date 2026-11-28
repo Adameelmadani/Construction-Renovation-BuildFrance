@@ -44,10 +44,12 @@ sudo apt install -y nodejs
 node -v   # doit afficher v20.x.x
 ```
 
-### 3. Installer PM2 (gestionnaire de processus)
+### 3. Activer pnpm et installer PM2
 
 ```bash
-sudo npm install -g pm2
+corepack enable
+pnpm --version
+pnpm add -g pm2
 ```
 
 ### 4. Cloner le dépôt et installer les dépendances
@@ -56,7 +58,7 @@ sudo npm install -g pm2
 # Remplacez l'URL par votre dépôt Git
 git clone https://github.com/Adameelmadani/Construction-Renovation-BuildFrance.git /var/www/construction-renovation-buildfrance
 cd /var/www/construction-renovation-buildfrance
-npm install --omit=dev
+pnpm install --prod --frozen-lockfile
 ```
 
 ### 5. Configurer les variables d'environnement
@@ -187,7 +189,7 @@ sudo certbot renew --dry-run
 ```bash
 cd /var/www/construction-renovation-buildfrance
 git pull
-npm install --omit=dev    # si de nouveaux packages ont été ajoutés
+corepack pnpm install --prod --frozen-lockfile    # si de nouveaux packages ont été ajoutés
 pm2 reload construction-renovation-buildfrance
 ```
 
@@ -206,8 +208,8 @@ journalctl -u nginx -n 50     # logs Nginx
 ```bash
 cp .env.example .env
 # Remplir les variables SMTP dans .env
-npm install
-npm start
+pnpm install
+pnpm start
 # Ouvrir http://localhost:3000
 ```
 

@@ -66,10 +66,10 @@ const transporter = nodemailer.createTransport({
 
 /* ── Validation minimale ─────────────────────────────────────────────────── */
 function validate (body) {
-  const { nom, email, type, localisation, message, consent } = body;
+  const { nom, societe, tel, email, type, localisation, message, consent } = body;
   if (typeof nom !== 'string' || nom.trim().length < 2 || nom.trim().length > 120) return 'Nom invalide.';
-  if (typeof societe === 'string' && societe.length > 160) return 'Nom de société trop long.';
-  if (typeof tel === 'string' && tel.length > 40) return 'Numéro de téléphone trop long.';
+  if (typeof societe !== 'undefined' && (typeof societe !== 'string' || societe.length > 160)) return 'Nom de société trop long.';
+  if (typeof tel !== 'undefined' && (typeof tel !== 'string' || tel.length > 40)) return 'Numéro de téléphone trop long.';
   if (typeof email !== 'string' || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return 'E-mail invalide.';
   if (!Object.prototype.hasOwnProperty.call(typesLabels, type)) return 'Type de projet invalide.';
   if (typeof localisation !== 'string' || localisation.trim().length < 2 || localisation.trim().length > 200) return 'Localisation invalide.';
