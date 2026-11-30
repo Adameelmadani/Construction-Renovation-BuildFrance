@@ -9,6 +9,8 @@ const path       = require('path');
 require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
 
 const app  = express();
+app.set('trust proxy', 1);
+
 const PORT = process.env.PORT || 3000;
 const typesLabels = {
   construction: 'Construction neuve',
@@ -146,11 +148,11 @@ Envoyé depuis le formulaire de contact de construction-renovation.build-france.
       from    : `"BUILD FRANCE" <${process.env.SMTP_FROM || process.env.SMTP_USER}>`,
       to      : email,
       subject : 'Votre demande a bien été reçue — BUILD FRANCE',
-      text    : `Bonjour ${esc(nom)},\n\nNous avons bien reçu votre demande et revenons vers vous sous 24 h ouvrées.\n\nCordialement,\nL'équipe BUILD FRANCE Construction & Rénovation\n04 66 23 36 51 · contact@build-france.fr`,
-      html    : `<p>Bonjour <strong>${esc(nom)}</strong>,</p><p>Nous avons bien reçu votre demande et revenons vers vous sous 24&nbsp;h ouvrées.</p><p>Cordialement,<br><strong>L'équipe BUILD FRANCE Construction &amp; Rénovation</strong><br>04 66 23 36 51 · contact@build-france.fr</p>`
+      text    : `Bonjour ${esc(nom)},\n\nNous avons bien reçu votre demande et revenons vers vous sous 48 h ouvrées.\n\nCordialement,\nL'équipe BUILD FRANCE Construction & Rénovation\n04 66 23 36 51 · contact@build-france.fr`,
+      html    : `<p>Bonjour <strong>${esc(nom)}</strong>,</p><p>Nous avons bien reçu votre demande et revenons vers vous sous 48&nbsp;h ouvrées.</p><p>Cordialement,<br><strong>L'équipe BUILD FRANCE Construction &amp; Rénovation</strong><br>04 66 23 36 51 · contact@build-france.fr</p>`
     });
 
-    return res.json({ ok: true, message: 'Votre demande a bien été envoyée. Nous revenons vers vous sous 24 h ouvrées.' });
+    return res.json({ ok: true, message: 'Votre demande a bien été envoyée. Nous revenons vers vous sous 48 h ouvrées.' });
   } catch (e) {
     console.error('[mailer]', e);
     return res.status(500).json({ ok: false, message: "Une erreur est survenue lors de l'envoi. Contactez-nous directement au 04 66 23 36 51." });

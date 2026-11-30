@@ -482,16 +482,19 @@ p { margin: 0 0 1rem; }
   display: flex;
   gap: 12px;
   align-items: flex-start;
-  cursor: pointer;
   font-size: .93rem;
   color: var(--ink-2);
   line-height: 1.5;
 }
+.cf-check label { cursor: default; }
+.cf-check label a { cursor: pointer; }
 .cf-check input[type="checkbox"] {
   width: 18px; height: 18px;
   flex: none; margin-top: 2px;
+  padding: 0;
+  appearance: auto;
+  -webkit-appearance: checkbox;
   accent-color: var(--orange-btn);
-  border-radius: 3px;
   cursor: pointer;
 }
 .cf-foot {
