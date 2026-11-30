@@ -96,7 +96,7 @@ app.post('/api/contact', async (req, res) => {
   const telTxt    = tel     ? `\nTéléphone : ${esc(tel)}`   : '';
 
   const textBody = `
-Nouvelle demande de devis — construction-renovation.build-france.fr
+Nouvelle demande de devis - construction-renovation.build-france.fr
 ==========================================
 
 Nom       : ${esc(nom)}${socTxt}
@@ -114,9 +114,6 @@ Envoyé depuis le formulaire de contact de construction-renovation.build-france.
 
   const htmlBody = `
 <div style="font-family:Arial,Helvetica,sans-serif;max-width:600px;margin:0 auto;padding:24px;border:1px solid #e0e0e0;border-radius:6px">
-  <div style="border-top:4px solid #f08a0a;padding-bottom:16px;margin-bottom:24px">
-    <img src="https://construction-renovation.build-france.fr/assets/img/logo-build-france.png" alt="BUILD FRANCE SAS" style="height:52px;width:auto;display:block;margin:16px 0 0">
-  </div>
   <h2 style="margin:0 0 20px;color:#161616;font-size:18px">Nouvelle demande de devis</h2>
   <table style="width:100%;border-collapse:collapse;font-size:14px">
     <tr><td style="padding:8px 12px;background:#f6f6f6;font-weight:bold;width:38%;border-bottom:1px solid #ddd">Nom</td><td style="padding:8px 12px;border-bottom:1px solid #ddd">${esc(nom)}</td></tr>
@@ -138,7 +135,7 @@ Envoyé depuis le formulaire de contact de construction-renovation.build-france.
       from    : `"Site BUILD FRANCE" <${process.env.SMTP_FROM || process.env.SMTP_USER}>`,
       to      : process.env.MAIL_TO || 'contact@build-france.fr',
       replyTo : email,
-      subject : `[Devis] ${typeLabel} — ${esc(nom)}`,
+      subject : `[Devis] ${typeLabel} - ${esc(nom)}`,
       text    : textBody,
       html    : htmlBody
     });
@@ -147,7 +144,7 @@ Envoyé depuis le formulaire de contact de construction-renovation.build-france.
     await transporter.sendMail({
       from    : `"BUILD FRANCE" <${process.env.SMTP_FROM || process.env.SMTP_USER}>`,
       to      : email,
-      subject : 'Votre demande a bien été reçue — BUILD FRANCE',
+      subject : 'Votre demande a bien été reçue - BUILD FRANCE',
       text    : `Bonjour ${esc(nom)},\n\nNous avons bien reçu votre demande et revenons vers vous sous 48 h ouvrées.\n\nCordialement,\nL'équipe BUILD FRANCE Construction & Rénovation\n04 66 23 36 51 · contact@build-france.fr`,
       html    : `<p>Bonjour <strong>${esc(nom)}</strong>,</p><p>Nous avons bien reçu votre demande et revenons vers vous sous 48&nbsp;h ouvrées.</p><p>Cordialement,<br><strong>L'équipe BUILD FRANCE Construction &amp; Rénovation</strong><br>04 66 23 36 51 · contact@build-france.fr</p>`
     });
