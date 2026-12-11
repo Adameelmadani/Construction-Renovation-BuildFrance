@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /construction-renovation/api/
 
-Sitemap: https://construction-renovation.build-france.fr/sitemap.xml
+Sitemap: https://build-france.fr/construction-renovation/sitemap.xml

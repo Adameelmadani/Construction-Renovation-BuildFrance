@@ -1,6 +1,24 @@
-# BUILD FRANCE - Site vitrine
+# BUILD FRANCE - Site vitrine Construction & Rénovation
 
 Site vitrine statique + backend Express/Nodemailer pour le formulaire de contact.
+
+**Adresse du site : <https://build-france.fr/construction-renovation/>**
+
+| Page | URL |
+|---|---|
+| Présentation (accueil) | `https://build-france.fr/construction-renovation/` |
+| Domaines de compétences | `https://build-france.fr/construction-renovation/domaines` |
+| Contact | `https://build-france.fr/construction-renovation/contact` |
+| API du formulaire | `POST https://build-france.fr/construction-renovation/api/contact` |
+
+Redirections 301 gérées par le serveur Node.js (`server/index.js`) :
+
+- `https://build-france.fr/` → `https://build-france.fr/construction-renovation/`
+- `https://www.build-france.fr/...` → `https://build-france.fr/...`
+- ancien sous-domaine `https://construction-renovation.build-france.fr/...` → `https://build-france.fr/construction-renovation/...`
+- `/construction-renovation/domaines.html` → `/construction-renovation/domaines` (URLs sans `.html`)
+
+`/robots.txt` et `/favicon.ico` sont servis à la racine du domaine. Seuls les fichiers publics (pages, `assets/`, `site.webmanifest`, `sitemap.xml`) sont servis : `server/`, `package.json`, `README.md`, `.env`, etc. ne sont jamais exposés.
 
 ---
 
@@ -11,14 +29,20 @@ Construction-Renovation-BuildFrance/
 ├── assets/
 │   ├── css/site.css        ← styles
 │   ├── js/site.js          ← animations + soumission du formulaire
-│   └── img/                ← logos, photos
+│   └── img/
+│       ├── logo-build-france.svg   ← logo vectoriel (header + footer)
+│       ├── logo-build-france.png   ← logo 1200 px fond transparent (Google, réseaux)
+│       ├── favicon.svg             ← « B » vectoriel fond transparent
+│       ├── favicon-48/96.png, icon-192/512.png, apple-touch-icon.png
+│       └── photos/
 ├── server/
 │   └── index.js            ← serveur Express + route /api/contact
 ├── index.html
 ├── domaines.html
 ├── contact.html
-├── robots.txt
-├── sitemap.xml
+├── favicon.ico             ← servi à la racine : https://build-france.fr/favicon.ico
+├── robots.txt              ← servi à la racine : https://build-france.fr/robots.txt
+├── sitemap.xml             ← https://build-france.fr/construction-renovation/sitemap.xml
 ├── site.webmanifest
 ├── .env.example            ← modèle de configuration (à copier en .env)
 ├── .gitignore
@@ -74,7 +98,8 @@ Variables clés à renseigner dans `.env` :
 | Variable | Exemple | Description |
 |---|---|---|
 | `PORT` | `3000` | Port local du serveur Node.js |
-| `ALLOWED_ORIGINS` | `https://construction-renovation.build-france.fr` | Domaines autorisés (CORS) |
+| `ALLOWED_ORIGINS` | `https://build-france.fr,https://www.build-france.fr` | Domaines autorisés (CORS) |
+| `SITE_HOST` | `build-france.fr` | (optionnel) Domaine principal utilisé pour les redirections 301 |
 | `MAIL_TO` | `contact@build-france.fr` | Adresse qui reçoit les devis |
 | `SMTP_HOST` | `mail.build-france.fr` | Hôte SMTP de votre hébergeur |
 | `SMTP_PORT` | `587` | 587 pour STARTTLS, 465 pour SSL |
@@ -109,14 +134,14 @@ Créez le fichier de configuration Nginx :
 sudo nano /etc/nginx/sites-available/construction-renovation-buildfrance
 ```
 
-Collez ce contenu (remplacez `construction-renovation.build-france.fr` par votre domaine) :
+Collez ce contenu. Tout le domaine `build-france.fr` est envoyé à Node.js, qui gère lui-même la redirection de la racine vers `/construction-renovation/`, de `www` et de l'ancien sous-domaine :
 
 ```nginx
 sudo tee /etc/nginx/sites-available/construction-renovation-buildfrance > /dev/null <<'EOF'
 server {
     listen 80;
     listen [::]:80;
-    server_name construction-renovation.build-france.fr;
+    server_name build-france.fr www.build-france.fr construction-renovation.build-france.fr;
 
     # En-têtes de sécurité
     add_header X-Frame-Options        "SAMEORIGIN" always;
@@ -162,8 +187,10 @@ sudo systemctl reload nginx
 ### 8. Certificat SSL gratuit avec Let's Encrypt
 
 ```bash
-sudo certbot --nginx -d construction-renovation.build-france.fr
+sudo certbot --nginx -d build-france.fr -d www.build-france.fr -d construction-renovation.build-france.fr
 ```
+
+> Gardez l'ancien sous-domaine `construction-renovation.build-france.fr` (DNS + certificat) : il redirige en 301 vers la nouvelle adresse, ce qui conserve le référencement déjà acquis. Les enregistrements DNS `A` de `build-france.fr` et `www.build-france.fr` doivent pointer vers l'IP du serveur.
 
 Certbot modifie automatiquement la configuration Nginx. Le renouvellement est automatique via le timer systemd `certbot.timer`.
 
@@ -199,8 +226,31 @@ cp .env.example .env
 # Remplir les variables SMTP dans .env
 pnpm install
 pnpm start
-# Ouvrir http://localhost:3000
+# Ouvrir http://localhost:3000/construction-renovation/
 ```
+
+> En local, mettez `ALLOWED_ORIGINS=http://localhost:3000` dans `.env` pour pouvoir tester le formulaire.
+
+---
+
+## Logo et icônes
+
+- Header et footer utilisent `assets/img/logo-build-france.svg` (vectoriel : net sur tous les écrans, y compris Retina).
+- Les favicons (`favicon.ico`, `favicon.svg`, `favicon-48/96.png`, `icon-192/512.png`, `apple-touch-icon.png`) contiennent uniquement le « B », sur fond transparent.
+- Après un changement de logo ou d'icône, incrémentez le paramètre `?v=` de `site.css` / `site.js` dans les 3 pages HTML pour forcer le rafraîchissement du cache navigateur.
+
+---
+
+## Référencement (SEO)
+
+Déjà en place dans le code :
+
+- Titres et descriptions de page commençant par la marque « Build France ».
+- Données structurées JSON-LD (`WebSite`, `Organization` / `GeneralContractor` avec logo, adresse, téléphone, horaires, SIRET, `BreadcrumbList`, `ContactPage`).
+- Balises Open Graph / Twitter, `canonical`, `hreflang`, `sitemap.xml` (avec images), `robots.txt`.
+- URLs propres sans `.html` et redirections 301 depuis les anciennes adresses.
+
+Si vous ajoutez une page : ajoutez-la dans `sitemap.xml` (avec la date du jour dans `<lastmod>`), donnez-lui une balise `canonical` en `https://build-france.fr/construction-renovation/...` et liez-la depuis le menu.
 
 ---
 

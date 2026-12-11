@@ -6,12 +6,19 @@ const rateLimit  = require('express-rate-limit');
 const helmet     = require('helmet');
 const cors       = require('cors');
 const path       = require('path');
+const fs         = require('fs');
 require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
 
 const app  = express();
 app.set('trust proxy', 1);
 
 const PORT = process.env.PORT || 3000;
+const ROOT = path.join(__dirname, '..');
+
+/* Le site est publié sur https://build-france.fr/construction-renovation/ */
+const BASE         = '/construction-renovation';
+const SITE_HOST    = (process.env.SITE_HOST || 'build-france.fr').toLowerCase();
+const LEGACY_HOSTS = ['construction-renovation.build-france.fr', `www.${SITE_HOST}`];
 const typesLabels = {
   construction: 'Construction neuve',
   renovation: 'Rénovation / Réhabilitation',
@@ -38,22 +45,67 @@ app.use(cors({
   methods: ['POST']
 }));
 
+/* ── Redirections 301 (SEO) ────────────────────────────────────────────── */
+// Ancien sous-domaine et www → https://build-france.fr/construction-renovation/...
+app.use((req, res, next) => {
+  const host = (req.hostname || '').toLowerCase();
+  if (!LEGACY_HOSTS.includes(host)) return next();
+  let p = req.path;
+  if (host === 'construction-renovation.build-france.fr' && !p.startsWith(BASE)) p = BASE + p;
+  p = p.replace(/\/index\.html$/, '/').replace(/\.html$/, '');
+  const qs = req.originalUrl.slice(req.path.length);
+  return res.redirect(301, `https://${SITE_HOST}${p}${qs}`);
+});
+
+// Racine du domaine → page d'accueil du site
+app.get('/', (req, res) => res.redirect(301, `${BASE}/`));
+
+// /construction-renovation → /construction-renovation/ (liens relatifs)
+// /x.html → /x et /index.html → / (URLs propres, sans doublons)
+app.use((req, res, next) => {
+  if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+  const qs = req.originalUrl.slice(req.path.length);
+  if (req.path === BASE) return res.redirect(301, `${BASE}/${qs}`);
+  if (req.path.startsWith(`${BASE}/`) && /\.html$/.test(req.path)) {
+    return res.redirect(301, req.path.replace(/\/index\.html$/, '/').replace(/\.html$/, '') + qs);
+  }
+  next();
+});
+
+/* ── Fichiers à la racine du domaine (lus par Google et les navigateurs) ── */
+const LONG_CACHE = 'public, max-age=604800';
+app.get('/robots.txt',  (req, res) => res.type('text/plain').sendFile(path.join(ROOT, 'robots.txt')));
+app.get('/favicon.ico', (req, res) => res.set('Cache-Control', LONG_CACHE).sendFile(path.join(ROOT, 'favicon.ico')));
+app.get('/sitemap.xml', (req, res) => res.redirect(301, `${BASE}/sitemap.xml`));
+
 /* ── Rate-limiting : 5 soumissions / 15 min par IP ─────────────────────── */
 const limiter = rateLimit({
   windowMs : 15 * 60 * 1000,
   max      : 5,
   message  : { ok: false, message: 'Trop de demandes. Réessayez dans 15 minutes.' }
 });
-app.use('/api/contact', limiter);
+app.use(`${BASE}/api/contact`, limiter);
 
 /* ── Body JSON ──────────────────────────────────────────────────────────── */
 app.use(express.json({ limit: '32kb' }));
 
-/* ── Fichiers statiques (HTML, CSS, JS, images) ─────────────────────────── */
-app.use(express.static(path.join(__dirname, '..'), {
+/* ── Fichiers statiques sous /construction-renovation/ ──────────────────────
+   Seuls les fichiers publics sont servis (jamais server/, package.json, README…). */
+const PUBLIC_PATH = /^\/(?:$|assets\/|[a-z0-9-]+$|site\.webmanifest$|sitemap\.xml$)/;
+const serveSite = express.static(ROOT, {
   extensions: ['html'],
-  index: 'index.html'
-}));
+  index: 'index.html',
+  redirect: false,
+  dotfiles: 'ignore',
+  setHeaders (res, filePath) {
+    if (/\.(webp|png|jpg|jpeg|svg|ico|css|js)$/i.test(filePath)) {
+      res.setHeader('Cache-Control', LONG_CACHE);
+    } else if (/\.(html|xml|webmanifest)$/i.test(filePath)) {
+      res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+    }
+  }
+});
+app.use(BASE, (req, res, next) => (PUBLIC_PATH.test(req.path) ? serveSite(req, res, next) : next()));
 
 /* ── Transporteur SMTP ───────────────────────────────────────────────────── */
 const transporter = nodemailer.createTransport({
@@ -84,8 +136,8 @@ function validate (body) {
 const esc = s => String(s || '').replace(/[<>&"]/g, c =>
   ({ '<':'&lt;', '>':'&gt;', '&':'&amp;', '"':'&quot;' }[c]));
 
-/* ── Route POST /api/contact ────────────────────────────────────────────── */
-app.post('/api/contact', async (req, res) => {
+/* ── Route POST /construction-renovation/api/contact ────────────────────────────────────────────── */
+app.post(`${BASE}/api/contact`, async (req, res) => {
   const err = validate(req.body);
   if (err) return res.status(422).json({ ok: false, message: err });
 
@@ -96,7 +148,7 @@ app.post('/api/contact', async (req, res) => {
   const telTxt    = tel     ? `\nTéléphone : ${esc(tel)}`   : '';
 
   const textBody = `
-Nouvelle demande de devis - construction-renovation.build-france.fr
+Nouvelle demande de devis - build-france.fr/construction-renovation
 ==========================================
 
 Nom       : ${esc(nom)}${socTxt}
@@ -109,7 +161,7 @@ Message
 ${esc(message)}
 
 ---
-Envoyé depuis le formulaire de contact de construction-renovation.build-france.fr
+Envoyé depuis le formulaire de contact de build-france.fr/construction-renovation
 `.trim();
 
   const htmlBody = `
@@ -127,7 +179,7 @@ Envoyé depuis le formulaire de contact de construction-renovation.build-france.
     <strong style="display:block;margin-bottom:8px;color:#161616">Message</strong>
     <p style="margin:0;white-space:pre-wrap;font-size:14px;color:#3a3a3a">${esc(message)}</p>
   </div>
-  <p style="margin:24px 0 0;font-size:12px;color:#666">Message envoyé depuis le formulaire de contact de <a href="https://construction-renovation.build-france.fr">construction-renovation.build-france.fr</a>.</p>
+  <p style="margin:24px 0 0;font-size:12px;color:#666">Message envoyé depuis le formulaire de contact de <a href="https://build-france.fr/construction-renovation/">build-france.fr/construction-renovation</a>.</p>
 </div>`;
 
   try {
@@ -157,10 +209,18 @@ Envoyé depuis le formulaire de contact de construction-renovation.build-france.
 });
 
 /* ── 404 pour les routes inconnues ──────────────────────────────────────── */
+// Page d'accueil renvoyée avec un statut 404 (non indexée) ; <base> pour que
+// CSS et images se chargent quelle que soit la profondeur de l'URL demandée.
+let notFoundHtml = null;
 app.use((req, res) => {
-  if (req.accepts('html')) return res.status(404).sendFile(path.join(__dirname, '..', 'index.html'));
-  return res.status(404).json({ ok: false, message: 'Route introuvable.' });
+  if (!req.accepts('html')) return res.status(404).json({ ok: false, message: 'Route introuvable.' });
+  if (!notFoundHtml) {
+    notFoundHtml = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8')
+      .replace('<head>', `<head>\n  <base href="${BASE}/">\n  <meta name="robots" content="noindex">`)
+      .replace(/\s*<link rel="canonical"[^>]*>/, '');
+  }
+  return res.status(404).type('html').send(notFoundHtml);
 });
 
 /* ── Démarrage ───────────────────────────────────────────────────────────── */
-app.listen(PORT, () => console.log(`BUILD FRANCE server → http://localhost:${PORT}`));
+app.listen(PORT, () => console.log(`BUILD FRANCE server → http://localhost:${PORT}${BASE}/`));

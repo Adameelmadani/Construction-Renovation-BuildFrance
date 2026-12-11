@@ -73,8 +73,8 @@ p { margin: 0 0 1rem; }
 .hd-in { display: flex; align-items: center; gap: 28px; height: 84px; transition: height .3s var(--ease); }
 .hd.scrolled .hd-in { height: 68px; }
 .brand { display: flex; align-items: center; flex: none; }
-.brand img { height: 54px; width: auto; transition: height .3s var(--ease); }
-.hd.scrolled .brand img { height: 44px; }
+.brand img { height: 50px; width: auto; transition: height .3s var(--ease); }
+.hd.scrolled .brand img { height: 42px; }
 .nav { display: flex; gap: 4px; margin-left: auto; }
 .nav a {
   position: relative; display: block; padding: 10px 14px; text-decoration: none; color: var(--ink);
@@ -328,7 +328,7 @@ p { margin: 0 0 1rem; }
 /* ---------- pied de page ---------- */
 .ft { background: var(--bg-alt); border-top: 1px solid var(--line); font-size: .94rem; color: var(--ink-2); }
 .ft-top { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 40px; padding-top: 64px; padding-bottom: 48px; }
-.ft-brand img { height: 74px; width: auto; mix-blend-mode: multiply; margin-bottom: 16px; }
+.ft-brand img { height: 68px; width: auto; margin-bottom: 16px; }
 .ft-brand p { color: var(--muted); max-width: 34ch; }
 .ft h2 { font-family: var(--font-title); font-size: .78rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 16px; }
 .ft ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
@@ -385,7 +385,7 @@ p { margin: 0 0 1rem; }
   .menu-btn { display: inline-flex; }
   .hd-cta { display: none; }
   .hd-in { height: 72px; }
-  .brand img { height: 46px; }
+  .brand img { height: 42px; }
   .hero { min-height: 92vh; }
   .hero-in { padding-top: 90px; padding-bottom: 60px; }
   .hero-facts { grid-template-columns: 1fr; gap: 10px; margin-top: 40px; }
