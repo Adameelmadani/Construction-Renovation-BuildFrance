@@ -15,7 +15,6 @@ Redirections 301 gérées par le serveur Node.js (`server/index.js`) :
 
 - `https://build-france.fr/` → `https://build-france.fr/construction-renovation/`
 - `https://www.build-france.fr/...` → `https://build-france.fr/...`
-- ancien sous-domaine `https://construction-renovation.build-france.fr/...` → `https://build-france.fr/construction-renovation/...`
 - `/construction-renovation/domaines.html` → `/construction-renovation/domaines` (URLs sans `.html`)
 
 `/robots.txt` et `/favicon.ico` sont servis à la racine du domaine. Seuls les fichiers publics (pages, `assets/`, `site.webmanifest`, `sitemap.xml`) sont servis : `server/`, `package.json`, `README.md`, `.env`, etc. ne sont jamais exposés.
@@ -134,14 +133,14 @@ Créez le fichier de configuration Nginx :
 sudo nano /etc/nginx/sites-available/construction-renovation-buildfrance
 ```
 
-Collez ce contenu. Tout le domaine `build-france.fr` est envoyé à Node.js, qui gère lui-même la redirection de la racine vers `/construction-renovation/`, de `www` et de l'ancien sous-domaine :
+Collez ce contenu. Tout le domaine `build-france.fr` est envoyé à Node.js, qui gère lui-même la redirection de la racine vers `/construction-renovation/`, et de `www` :
 
 ```nginx
 sudo tee /etc/nginx/sites-available/construction-renovation-buildfrance > /dev/null <<'EOF'
 server {
     listen 80;
     listen [::]:80;
-    server_name build-france.fr www.build-france.fr construction-renovation.build-france.fr;
+    server_name build-france.fr www.build-france.fr;
 
     # En-têtes de sécurité
     add_header X-Frame-Options        "SAMEORIGIN" always;
@@ -187,10 +186,10 @@ sudo systemctl reload nginx
 ### 8. Certificat SSL gratuit avec Let's Encrypt
 
 ```bash
-sudo certbot --nginx -d build-france.fr -d www.build-france.fr -d construction-renovation.build-france.fr
+sudo certbot --nginx -d build-france.fr -d www.build-france.fr
 ```
 
-> Gardez l'ancien sous-domaine `construction-renovation.build-france.fr` (DNS + certificat) : il redirige en 301 vers la nouvelle adresse, ce qui conserve le référencement déjà acquis. Les enregistrements DNS `A` de `build-france.fr` et `www.build-france.fr` doivent pointer vers l'IP du serveur.
+> Les enregistrements DNS `A` de `build-france.fr` et `www.build-france.fr` doivent pointer vers l'IP du serveur.
 
 Certbot modifie automatiquement la configuration Nginx. Le renouvellement est automatique via le timer systemd `certbot.timer`.
 
@@ -248,7 +247,7 @@ Déjà en place dans le code :
 - Titres et descriptions de page commençant par la marque « Build France ».
 - Données structurées JSON-LD (`WebSite`, `Organization` / `GeneralContractor` avec logo, adresse, téléphone, horaires, SIRET, `BreadcrumbList`, `ContactPage`).
 - Balises Open Graph / Twitter, `canonical`, `hreflang`, `sitemap.xml` (avec images), `robots.txt`.
-- URLs propres sans `.html` et redirections 301 depuis les anciennes adresses.
+- URLs propres sans `.html` (les anciennes URLs en `.html` redirigent en 301).
 
 Si vous ajoutez une page : ajoutez-la dans `sitemap.xml` (avec la date du jour dans `<lastmod>`), donnez-lui une balise `canonical` en `https://build-france.fr/construction-renovation/...` et liez-la depuis le menu.
 

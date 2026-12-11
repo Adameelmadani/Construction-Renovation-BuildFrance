@@ -18,7 +18,6 @@ const ROOT = path.join(__dirname, '..');
 /* Le site est publié sur https://build-france.fr/construction-renovation/ */
 const BASE         = '/construction-renovation';
 const SITE_HOST    = (process.env.SITE_HOST || 'build-france.fr').toLowerCase();
-const LEGACY_HOSTS = ['construction-renovation.build-france.fr', `www.${SITE_HOST}`];
 const typesLabels = {
   construction: 'Construction neuve',
   renovation: 'Rénovation / Réhabilitation',
@@ -46,15 +45,10 @@ app.use(cors({
 }));
 
 /* ── Redirections 301 (SEO) ────────────────────────────────────────────── */
-// Ancien sous-domaine et www → https://build-france.fr/construction-renovation/...
+// www.build-france.fr → https://build-france.fr/...
 app.use((req, res, next) => {
-  const host = (req.hostname || '').toLowerCase();
-  if (!LEGACY_HOSTS.includes(host)) return next();
-  let p = req.path;
-  if (host === 'construction-renovation.build-france.fr' && !p.startsWith(BASE)) p = BASE + p;
-  p = p.replace(/\/index\.html$/, '/').replace(/\.html$/, '');
-  const qs = req.originalUrl.slice(req.path.length);
-  return res.redirect(301, `https://${SITE_HOST}${p}${qs}`);
+  if ((req.hostname || '').toLowerCase() !== `www.${SITE_HOST}`) return next();
+  return res.redirect(301, `https://${SITE_HOST}${req.originalUrl}`);
 });
 
 // Racine du domaine → page d'accueil du site
