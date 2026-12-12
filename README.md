@@ -35,7 +35,9 @@ Construction-Renovation-BuildFrance/
 │       ├── favicon-48/96.png, icon-192/512.png, apple-touch-icon.png
 │       └── photos/
 ├── server/
-│   └── index.js            ← serveur Express + route /api/contact
+│   ├── index.js            ← serveur Express + route /construction-renovation/api/contact
+│   ├── mail.js             ← modèles HTML des e-mails (demande interne + accusé client)
+│   └── assets/logo-email.png ← logo intégré aux e-mails (pièce inline)
 ├── index.html
 ├── domaines.html
 ├── contact.html
